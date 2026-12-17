@@ -238,11 +238,11 @@ G, result = gds.graph.project.native(
     ["KNOWS"],                               # relationship_type_filter
     node_properties=["age", "score"],
     undirected_relationship_types=["KNOWS"],
-    concurrency=8,                           # applied from client 2.5; earlier: DB default 4
-    read_concurrency=8,                      # store read parallelism; Aura DB 2026.11+, ignored on older DBs
+    concurrency=8,                           # session-side; AGA uses all session CPUs by default — usually leave unset
+    read_concurrency=8,                      # DB store read parallelism; lower under DB load (Aura DB 2026.11+)
 )
 ```
-Attached sessions only. Use `project.native` for label/type-filtered projections; use `project.cypher` for transformations, computed properties, or `UNION` heterogeneous patterns. `read_concurrency` (client 2.5+, also `native_async`) forwards to the DB as `readConcurrency`; effective on Aura DB 2026.11+, ignored by older DBs.
+Attached sessions only. Use `project.native` for label/type-filtered projections; use `project.cypher` for transformations, computed properties, or `UNION` heterogeneous patterns. `concurrency` is session-side — AGA uses all available session CPUs by default; leave it unset unless capping. `read_concurrency` (client 2.5+, also `native_async`) forwards to the DB as `readConcurrency` and sets DB store read parallelism — effective on Aura DB 2026.11+, ignored by older DBs. It consumes DB resources: keep it low, lower it when parallel queries run on the DB, and route the projection to a read secondary when available (the client pins projection jobs to the DB's read connection).
 
 **AuraDB Cypher API projection:**
 ```cypher
